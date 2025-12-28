@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  jPOS Q2 deploy for inbound ISO servers
+  - POS listener on 0.0.0.0:6000
+  - ZimSwitch listener on 0.0.0.0:5000
+  Each server uses its own packager and ISORequestListener implementation.
+-->
+<q2 xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <server name="pos-server" logger="Q2" class="org.jpos.q2.iso.QServer">
+    <attr name="port" type="integer">6000</attr>
+    <attr name="maxSessions" type="integer">2000</attr>
+    <channel class="org.jpos.iso.channel.NACChannel" packager="org.jpos.iso.packager.GenericPackager">
+      <property name="host" value="0.0.0.0"/>
+      <property name="port" value="6000"/>
+      <property name="packager-config" value="packager/pos-packager.xml"/>
+    </channel>
+    <request-listener class="com.trian.switching.gateway.listener.PosRequestListener"/>
+  </server>
+
+  <server name="zimswitch-server" logger="Q2" class="org.jpos.q2.iso.QServer">
+    <attr name="port" type="integer">5000</attr>
+    <attr name="maxSessions" type="integer">100</attr>
+    <channel class="org.jpos.iso.channel.NACChannel" packager="org.jpos.iso.packager.GenericPackager">
+      <property name="host" value="0.0.0.0"/>
+      <property name="port" value="5000"/>
+      <property name="packager-config" value="packager/zimswitch-packager.xml"/>
+    </channel>
+    <request-listener class="com.trian.switching.gateway.listener.ZimSwitchRequestListener"/>
+  </server>
+
+  <!-- Outbound persistent MUX to ZimSwitch for off-us routing -->
+  <mux name="zs" logger="Q2" class="org.jpos.q2.iso.QMUX">
+    <channel class="org.jpos.iso.channel.NACChannel" packager="org.jpos.iso.packager.GenericPackager">
+      <property name="host" value="127.0.0.1"/>
+      <property name="port" value="5500"/>
+      <property name="packager-config" value="packager/zimswitch-packager.xml"/>
+    </channel>
+  </mux>
+</q2>
